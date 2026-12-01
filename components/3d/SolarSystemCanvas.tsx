@@ -97,6 +97,23 @@ function createPlanetaryRingMaterial(
   });
 }
 
+// Camera Stabilization Constants (Damping ~0.05 @60Hz, Clamped Polar & Zoom, Pan Disabled)
+const MIN_ZOOM = 0.65;
+const MAX_ZOOM = 1.75;
+const MIN_POLAR_ANGLE = THREE.MathUtils.degToRad(25);
+const MAX_POLAR_ANGLE = THREE.MathUtils.degToRad(78);
+const NEPTUNE_MAX_POLAR_ANGLE = THREE.MathUtils.degToRad(82);
+const MAX_ORBIT_YAW = 1.35;
+const MAX_ORBIT_PITCH_OFFSET = 0.65;
+const ROTATE_SENSITIVITY_YAW = 0.0024;
+const ROTATE_SENSITIVITY_PITCH = 0.0020;
+const DAMPING_RATE = 3.5; // 1 - exp(-3.5 * 0.0166) ≈ 0.056 dampingFactor at 60Hz
+
+function easeOutCubic(t: number): number {
+  const clamped = Math.min(Math.max(t, 0), 1);
+  return 1 - Math.pow(1 - clamped, 3);
+}
+
 interface SolarSystemCanvasProps {
   scrollProgress: number;
   activeStage: number; // 0: Overview, 1: Sun, 2..9: Planets, 10: Final Panorama
@@ -107,6 +124,7 @@ interface SolarSystemCanvasProps {
 
 function SolarSystemCanvas({
   scrollProgress,
+  activeStage,
   onSelectStage,
   isPaused: externalPaused,
   speedMultiplier: externalSpeed,
@@ -118,13 +136,14 @@ function SolarSystemCanvas({
   const speedRef = useRef(1.0);
   const pausedRef = useRef(false);
   const scrollProgressRef = useRef(0);
+  const prevStageRef = useRef(activeStage);
   const onSelectStageRef = useRef(onSelectStage);
 
   useEffect(() => {
     onSelectStageRef.current = onSelectStage;
   }, [onSelectStage]);
 
-  // Interactive Orbit & Zoom Controls (Minimalist & Buttery Smooth)
+  // Interactive Orbit & Zoom Controls (Minimalist, Clamped & Smoothly Damped; Pan disabled)
   const targetZoomRef = useRef(1.0);
   const targetOrbitYawRef = useRef(0);
   const targetOrbitPitchRef = useRef(0);
@@ -133,13 +152,13 @@ function SolarSystemCanvas({
 
   const handleZoomIn = () => {
     sound.playClick();
-    targetZoomRef.current = Math.max(targetZoomRef.current * 0.78, 0.40);
+    targetZoomRef.current = Math.max(targetZoomRef.current * 0.85, MIN_ZOOM);
     setShowHint(false);
   };
 
   const handleZoomOut = () => {
     sound.playClick();
-    targetZoomRef.current = Math.min(targetZoomRef.current * 1.25, 2.6);
+    targetZoomRef.current = Math.min(targetZoomRef.current * 1.18, MAX_ZOOM);
     setShowHint(false);
   };
 
@@ -149,6 +168,22 @@ function SolarSystemCanvas({
     targetOrbitYawRef.current = 0;
     targetOrbitPitchRef.current = 0;
   };
+
+  useEffect(() => {
+    if (prevStageRef.current === activeStage) return;
+    prevStageRef.current = activeStage;
+
+    // Smoothly return to ideal framing when Overview or another stage is selected
+    if (activeStage === 0 || activeStage === 10) {
+      targetZoomRef.current = 1.0;
+      targetOrbitYawRef.current = 0;
+      targetOrbitPitchRef.current = 0;
+    } else {
+      targetZoomRef.current = 1.0;
+      targetOrbitYawRef.current *= 0.25;
+      targetOrbitPitchRef.current *= 0.25;
+    }
+  }, [activeStage]);
 
   useEffect(() => {
     speedRef.current = effectiveSpeed;
@@ -967,17 +1002,17 @@ function SolarSystemCanvas({
       });
     });
 
-    // 5. Mouse Parallax & Interactive Orbit/Zoom Controls
+    // 5. Mouse Parallax & Interactive Orbit/Zoom Controls (Pan disabled)
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const handleMouseMove = (e: MouseEvent) => {
       const normX = (e.clientX / window.innerWidth) * 2 - 1;
       const normY = -(e.clientY / window.innerHeight) * 2 + 1;
-      mouse.targetX = normX * 4;
-      mouse.targetY = normY * 3;
+      mouse.targetX = normX * 0.85;
+      mouse.targetY = normY * 0.55;
     };
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // Interactive Drag-to-Orbit, 3D Raycast Click, & Wheel/Pinch-to-Zoom
+    // Interactive Drag-to-Orbit, 3D Raycast Click, & Wheel/Pinch-to-Zoom (enablePan = false)
     canvasElement.style.cursor = "grab";
     canvasElement.style.touchAction = "none";
 
@@ -994,7 +1029,8 @@ function SolarSystemCanvas({
     let initialPinchZoom = 1.0;
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
+      // Disable right/middle-click pan: only primary left button or touch orbit
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       isPointerDown = true;
       pointerStartX = e.clientX;
       pointerStartY = e.clientY;
@@ -1028,10 +1064,15 @@ function SolarSystemCanvas({
       prevPointerX = e.clientX;
       prevPointerY = e.clientY;
 
-      targetOrbitYawRef.current += dx * 0.0055;
-      targetOrbitPitchRef.current = Math.min(
-        Math.max(targetOrbitPitchRef.current - dy * 0.0045, -1.25),
-        1.25
+      targetOrbitYawRef.current = THREE.MathUtils.clamp(
+        targetOrbitYawRef.current + dx * ROTATE_SENSITIVITY_YAW,
+        -MAX_ORBIT_YAW,
+        MAX_ORBIT_YAW
+      );
+      targetOrbitPitchRef.current = THREE.MathUtils.clamp(
+        targetOrbitPitchRef.current - dy * ROTATE_SENSITIVITY_PITCH,
+        -MAX_ORBIT_PITCH_OFFSET,
+        MAX_ORBIT_PITCH_OFFSET
       );
     };
 
@@ -1061,13 +1102,18 @@ function SolarSystemCanvas({
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const factor = e.deltaY > 0 ? 1.08 : 0.92;
-      targetZoomRef.current = Math.min(Math.max(targetZoomRef.current * factor, 0.40), 2.6);
+      const factor = e.deltaY > 0 ? 1.045 : 0.955;
+      targetZoomRef.current = THREE.MathUtils.clamp(
+        targetZoomRef.current * factor,
+        MIN_ZOOM,
+        MAX_ZOOM
+      );
       setShowHint(false);
     };
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
+        isPointerDown = false;
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         initialPinchDist = Math.sqrt(dx * dx + dy * dy);
@@ -1082,7 +1128,11 @@ function SolarSystemCanvas({
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const dist = Math.sqrt(dx * dx + dy * dy);
         const scale = initialPinchDist / Math.max(dist, 1);
-        targetZoomRef.current = Math.min(Math.max(initialPinchZoom * scale, 0.40), 2.6);
+        targetZoomRef.current = THREE.MathUtils.clamp(
+          initialPinchZoom * scale,
+          MIN_ZOOM,
+          MAX_ZOOM
+        );
       }
     };
 
@@ -1197,25 +1247,34 @@ function SolarSystemCanvas({
       const tanX = -dirZ;
       const tanZ = dirX;
 
-      const effectiveDist = camDist * smoothZoom;
-      const horizScale = Math.cos(smoothOrbitPitch);
-      const pitchElev = Math.sin(smoothOrbitPitch) * (effectiveDist * 0.70);
-      const effectiveElev = camElev * smoothZoom + pitchElev;
+      const baseTotalDist = Math.hypot(camDist, camElev);
+      const basePolar = Math.atan2(camDist, camElev);
+      const maxPolar = planetName === "Neptune" ? NEPTUNE_MAX_POLAR_ANGLE : MAX_POLAR_ANGLE;
+      const clampedPolar = THREE.MathUtils.clamp(
+        basePolar - smoothOrbitPitch,
+        MIN_POLAR_ANGLE,
+        maxPolar
+      );
 
-      const baseCamX = _scratchBodyPos.x + (dirX * 0.72 + tanX * 0.38) * (effectiveDist * horizScale);
+      const effectiveTotalDist = baseTotalDist * smoothZoom;
+      const horizDist = Math.sin(clampedPolar) * effectiveTotalDist;
+      const effectiveElev = Math.cos(clampedPolar) * effectiveTotalDist;
+
+      const baseCamX = _scratchBodyPos.x + (dirX * 0.72 + tanX * 0.38) * horizDist;
       const baseCamY = _scratchBodyPos.y + effectiveElev;
-      const baseCamZ = _scratchBodyPos.z + (dirZ * 0.72 + tanZ * 0.38) * (effectiveDist * horizScale);
+      const baseCamZ = _scratchBodyPos.z + (dirZ * 0.72 + tanZ * 0.38) * horizDist;
 
       _scratchCamDir.set(_scratchBodyPos.x - baseCamX, _scratchBodyPos.y - baseCamY, _scratchBodyPos.z - baseCamZ).normalize();
       _scratchCamRight.crossVectors(_scratchCamDir, _scratchUp).normalize();
 
-      const rightOffset = effectiveDist * 0.30;
+      // Keep planet framed gracefully on the right-center, clear of the left-side card
+      const rightOffset = horizDist * 0.30;
 
       outLook.copy(_scratchBodyPos).addScaledVector(_scratchCamRight, -rightOffset);
       outCam.set(
-        baseCamX - _scratchCamRight.x * rightOffset + _scratchCamRight.x * (mouse.x * 0.25),
-        baseCamY + mouse.y * 0.20,
-        baseCamZ - _scratchCamRight.z * rightOffset + _scratchCamRight.z * (mouse.x * 0.25)
+        baseCamX - _scratchCamRight.x * rightOffset + _scratchCamRight.x * (mouse.x * 0.15),
+        baseCamY + mouse.y * 0.12,
+        baseCamZ - _scratchCamRight.z * rightOffset + _scratchCamRight.z * (mouse.x * 0.15)
       );
     };
 
@@ -1229,10 +1288,11 @@ function SolarSystemCanvas({
       smoothDelta += (rawDelta - smoothDelta) * 0.20;
       const delta = smoothDelta;
 
-      // Smooth interactive Orbit and Zoom dampening
-      smoothZoom += (targetZoomRef.current - smoothZoom) * (1.0 - Math.exp(-12.0 * delta));
-      smoothOrbitYaw += (targetOrbitYawRef.current - smoothOrbitYaw) * (1.0 - Math.exp(-12.0 * delta));
-      smoothOrbitPitch += (targetOrbitPitchRef.current - smoothOrbitPitch) * (1.0 - Math.exp(-12.0 * delta));
+      // Smooth interactive Orbit and Zoom dampening (dampingFactor ~ 0.055 @ 60Hz)
+      const orbitDamp = 1.0 - Math.exp(-DAMPING_RATE * delta);
+      smoothZoom += (targetZoomRef.current - smoothZoom) * orbitDamp;
+      smoothOrbitYaw += (targetOrbitYawRef.current - smoothOrbitYaw) * orbitDamp;
+      smoothOrbitPitch += (targetOrbitPitchRef.current - smoothOrbitPitch) * orbitDamp;
 
       const effectiveSpeed = pausedRef.current ? 0 : speedRef.current;
       const activeSpeedFactor = effectiveSpeed > 0 ? effectiveSpeed : 0.35;
@@ -1244,7 +1304,7 @@ function SolarSystemCanvas({
       sunOuterCoronaMat.uniforms.uTime.value = solarTime;
 
       const rawProgress = scrollProgressRef.current || directScrollProgress;
-      smoothProgress += (rawProgress - smoothProgress) * (1.0 - Math.exp(-12.0 * delta));
+      smoothProgress += (rawProgress - smoothProgress) * (1.0 - Math.exp(-7.0 * delta));
       const progress = smoothProgress;
 
       const isFlythroughPlanet = progress >= 0.16 && progress < 0.90;
@@ -1354,33 +1414,38 @@ function SolarSystemCanvas({
       }
 
       // =========================================================================
-      // SCROLL CAMERA FLOW WITH SEAMLESS CONTINUOUS INTERPOLATION
+      // SCROLL CAMERA FLOW WITH SEAMLESS CONTINUOUS INTERPOLATION & POLAR CLAMP
       // =========================================================================
       if (progress < 0.06) {
-        // Stage 0: Panoramic Overview (Sun is large, impressive, radiant, framed gracefully to the RIGHT)
-        const overviewDist = 52 * smoothZoom;
-        const cosYaw = Math.cos(smoothOrbitYaw);
-        const sinYaw = Math.sin(smoothOrbitYaw);
-        targetCamPos.set(
-          -20 + mouse.x + sinYaw * (overviewDist * 0.5),
-          (24 + mouse.y + smoothOrbitPitch * 25) * smoothZoom,
-          overviewDist * cosYaw
-        );
+        // Stage 0: Panoramic Overview (Sun framed gracefully on the right)
+        const basePolar = Math.atan2(52.08, 24);
+        const clampedPolar = THREE.MathUtils.clamp(basePolar - smoothOrbitPitch, MIN_POLAR_ANGLE, MAX_POLAR_ANGLE);
+        const totalR = 57.34 * smoothZoom;
+        const horizDist = Math.sin(clampedPolar) * totalR;
+        const camY = Math.cos(clampedPolar) * totalR;
+        const yawAngle = smoothOrbitYaw - 0.0576;
+
         targetLookAt.set(-17, 0, 0);
+        targetCamPos.set(
+          -17 + Math.sin(yawAngle) * horizDist + mouse.x * 0.6,
+          camY + mouse.y * 0.4,
+          Math.cos(yawAngle) * horizDist
+        );
       } else if (progress < 0.16) {
         // Stage 1: STEP 01 FOCUSES ON THE SUN (ELEGANT CINEMATIC FRAMING ON THE RIGHT)
         const tSun = (progress - 0.06) / 0.10;
-        const sunDist = 29.0 * smoothZoom;
-        const cosYaw = Math.cos(smoothOrbitYaw);
-        const sinYaw = Math.sin(smoothOrbitYaw);
-        const sunX = -11.5 + mouse.x * 0.35 + sinYaw * (sunDist * 0.5);
-        const sunY = (10.5 + mouse.y * 0.25 + smoothOrbitPitch * 15) * smoothZoom;
-        const sunZ = sunDist * cosYaw;
+        const basePolar = Math.atan2(29.0, 10.5);
+        const clampedPolar = THREE.MathUtils.clamp(basePolar - smoothOrbitPitch, MIN_POLAR_ANGLE, MAX_POLAR_ANGLE);
+        const totalR = 30.84 * smoothZoom;
+        const horizDist = Math.sin(clampedPolar) * totalR;
+        const sunY = Math.cos(clampedPolar) * totalR + mouse.y * 0.25;
+        const sunX = -11.5 + Math.sin(smoothOrbitYaw) * horizDist + mouse.x * 0.35;
+        const sunZ = Math.cos(smoothOrbitYaw) * horizDist;
 
         if (tSun > 0.75) {
-          // Smooth blend toward Mercury
+          // Smooth cubic ease-out blend toward Mercury
           const blendM = (tSun - 0.75) / 0.25;
-          const easeM = blendM * blendM * (3 - 2 * blendM);
+          const easeM = easeOutCubic(blendM);
           computePlanetCamera(0, _scratchCamPos1, _scratchLookAt1, 0);
           _scratchCamPos2.set(sunX, sunY, sunZ);
           _scratchLookAt2.set(-11.5, 0, 0);
@@ -1392,15 +1457,19 @@ function SolarSystemCanvas({
         }
       } else if (progress >= 0.90) {
         // Stage 10: Return to Full Panorama
-        const endDist = 56 * smoothZoom;
-        const cosYaw = Math.cos(smoothOrbitYaw);
-        const sinYaw = Math.sin(smoothOrbitYaw);
-        targetCamPos.set(
-          -20 + mouse.x + sinYaw * (endDist * 0.5),
-          (26 + mouse.y + smoothOrbitPitch * 25) * smoothZoom,
-          endDist * cosYaw
-        );
+        const basePolar = Math.atan2(56.08, 26);
+        const clampedPolar = THREE.MathUtils.clamp(basePolar - smoothOrbitPitch, MIN_POLAR_ANGLE, MAX_POLAR_ANGLE);
+        const totalR = 61.81 * smoothZoom;
+        const horizDist = Math.sin(clampedPolar) * totalR;
+        const camY = Math.cos(clampedPolar) * totalR;
+        const yawAngle = smoothOrbitYaw - 0.0535;
+
         targetLookAt.set(-17, 0, 0);
+        targetCamPos.set(
+          -17 + Math.sin(yawAngle) * horizDist + mouse.x * 0.6,
+          camY + mouse.y * 0.4,
+          Math.cos(yawAngle) * horizDist
+        );
       } else {
         // Stages 2 to 9: Sequential Flythrough across Mercury to Neptune
         const orbitArc = (stageFrac - 0.30) * 0.30;
@@ -1408,15 +1477,15 @@ function SolarSystemCanvas({
 
         if (stageFrac >= 0.65 && pIndex < SOLAR_PLANETS.length - 1) {
           const transT = (stageFrac - 0.65) / 0.35;
-          const easeT = transT * transT * (3 - 2 * transT);
+          const easeT = easeOutCubic(transT);
           computePlanetCamera(nextPIndex, _scratchCamPos2, _scratchLookAt2, 0);
           targetCamPos.lerpVectors(_scratchCamPos1, _scratchCamPos2, easeT);
           targetLookAt.lerpVectors(_scratchLookAt1, _scratchLookAt2, easeT);
         } else if (pIndex === SOLAR_PLANETS.length - 1 && stageFrac >= 0.85) {
           // Smooth departure from Neptune into Final Panorama
           const transT = (stageFrac - 0.85) / 0.15;
-          const easeT = transT * transT * (3 - 2 * transT);
-          _scratchCamPos2.set(-20 + mouse.x, 26 + mouse.y, 56);
+          const easeT = easeOutCubic(transT);
+          _scratchCamPos2.set(-20 + mouse.x * 0.6, 26 + mouse.y * 0.4, 56);
           _scratchLookAt2.set(-17, 0, 0);
           targetCamPos.lerpVectors(_scratchCamPos1, _scratchCamPos2, easeT);
           targetLookAt.lerpVectors(_scratchLookAt1, _scratchLookAt2, easeT);
@@ -1426,11 +1495,11 @@ function SolarSystemCanvas({
         }
       }
 
-      // Frame-rate independent exponential camera dampening (eliminates 144Hz vsync micro-stuttering)
-      const camRate = isFlythroughPlanet ? 14.0 : 8.0;
+      // Frame-rate independent exponential camera dampening (smooth cubic-feel glide)
+      const camRate = isFlythroughPlanet ? 7.5 : 5.0;
       const camFactor = 1.0 - Math.exp(-camRate * delta);
-      mouse.x += (mouse.targetX - mouse.x) * (1.0 - Math.exp(-8.0 * delta));
-      mouse.y += (mouse.targetY - mouse.y) * (1.0 - Math.exp(-8.0 * delta));
+      mouse.x += (mouse.targetX - mouse.x) * (1.0 - Math.exp(-5.0 * delta));
+      mouse.y += (mouse.targetY - mouse.y) * (1.0 - Math.exp(-5.0 * delta));
 
       camera.position.lerp(targetCamPos, camFactor);
       currentLookAt.lerp(targetLookAt, camFactor);
