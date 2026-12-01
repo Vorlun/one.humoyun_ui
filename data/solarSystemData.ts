@@ -424,7 +424,7 @@ export const solarSystemDataByLang: Record<Language, PlanetNode[]> = {
 export const contactDataByLang: Record<Language, ContactData> = {
   en: {
     name: "Humoyun Ruzimuratov",
-    headline: "Senior Fullstack & AI Systems Engineer",
+    headline: "Fullstack & AI Systems Engineer",
     location: "Tashkent, Uzbekistan",
     contacts: {
       email: "one.humoyun@gmail.com",
@@ -446,7 +446,7 @@ export const contactDataByLang: Record<Language, ContactData> = {
 
   uz: {
     name: "Humoyun Ro'zimurotov",
-    headline: "Senior Fullstack & AI Tizimlar Muhandisi",
+    headline: "Fullstack & AI Tizimlar Muhandisi",
     location: "Toshkent, O'zbekiston",
     contacts: {
       email: "one.humoyun@gmail.com",
@@ -468,7 +468,7 @@ export const contactDataByLang: Record<Language, ContactData> = {
 
   ru: {
     name: "Хумоюн Рузимуратов",
-    headline: "Senior Fullstack & AI Systems Engineer",
+    headline: "Fullstack & AI Systems Engineer",
     location: "Ташкент, Узбекистан",
     contacts: {
       email: "one.humoyun@gmail.com",

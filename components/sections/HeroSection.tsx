@@ -20,8 +20,7 @@ import { useSmoothScroll } from "@/ui/providers/SmoothScrollProvider";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { getTranslations } from "@/ui/data/translations";
 import {
-  FileText,
-  Command,
+  Download,
   Mail,
   ArrowRight,
   ArrowLeft,
@@ -38,14 +37,12 @@ import BrandLogo from "../common/BrandLogo";
 import SunTelemetryCard from "./SunTelemetryCard";
 
 interface HeroSectionProps {
-  onOpenCommandPalette: () => void;
-  onOpenCV: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenCV?: () => void;
   onActiveColorChange?: (color: string) => void;
 }
 
 export default function HeroSection({
-  onOpenCommandPalette,
-  onOpenCV,
   onActiveColorChange,
 }: HeroSectionProps) {
   const lenis = useSmoothScroll();
@@ -208,9 +205,9 @@ export default function HeroSection({
              -------------------------------------------------------- */}
           {isOverviewStage && (
             <div className="max-w-lg lg:max-w-xl pointer-events-auto my-auto animate-in fade-in duration-500">
-              <div className="bg-slate-950/70 backdrop-blur-2xl border border-white/10 hover:border-cyan-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 relative overflow-hidden transition-all duration-300">
+              <div className="bg-slate-950/60 backdrop-blur-xl border border-white/10 hover:border-cyan-500/30 rounded-3xl p-6 sm:p-8 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden transition-all duration-300">
                 {/* Subtle top accent gradient */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-cyan-500/60 via-sky-400/40 to-amber-300/40" />
+                <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-cyan-400/70 to-transparent" />
 
                 {/* Minimal Status Pill + Brand Mark */}
                 <div className="flex items-center justify-between gap-3 mb-5">
@@ -246,52 +243,40 @@ export default function HeroSection({
                   {t.hero.tagline}
                 </p>
 
-                {/* Action Buttons: 2 Primary actions */}
+                {/* Action Buttons: 2 Unique Primary actions */}
                 <div className="flex flex-wrap items-center gap-3 mb-6">
                   <button
                     onClick={() => scrollToStage(1)}
                     onMouseEnter={() => sound.playHover()}
-                    className="px-5 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-mono font-bold text-xs sm:text-sm tracking-wide transition-all shadow-lg shadow-cyan-500/20 flex items-center gap-2 cursor-pointer active:scale-98 whitespace-nowrap"
+                    className="px-5 py-2.5 rounded-xl bg-linear-to-r from-cyan-400 via-cyan-500 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-slate-950 font-mono font-bold text-xs sm:text-sm tracking-wide transition-all duration-200 shadow-lg shadow-cyan-500/25 hover:shadow-[0_0_28px_rgba(6,182,212,0.45)] hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer active:scale-98 whitespace-nowrap"
                   >
                     <span>{t.hero.inspectNodes}</span>
                     <ArrowRight className="w-4 h-4 text-slate-950 shrink-0" />
                   </button>
 
-                  <button
-                    onClick={() => {
-                      sound.playClick();
-                      onOpenCV();
-                    }}
+                  <a
+                    href="/cv_ats.pdf"
+                    download="Humoyun_Ruzimuratov_CV_ATS.pdf"
+                    onClick={() => sound.playSuccess()}
                     onMouseEnter={() => sound.playHover()}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-slate-200 hover:text-white font-mono text-xs font-medium transition-all backdrop-blur-md flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                    className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-cyan-400/40 text-slate-200 hover:text-white font-mono text-xs font-medium transition-all duration-200 backdrop-blur-md flex items-center gap-2 cursor-pointer whitespace-nowrap hover:-translate-y-0.5"
+                    aria-label="Download Resume (PDF)"
                   >
-                    <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>{t.hero.interactiveCv}</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      sound.playClick();
-                      onOpenCommandPalette();
-                    }}
-                    onMouseEnter={() => sound.playHover()}
-                    className="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-slate-400 hover:text-cyan-300 font-mono text-xs transition-all cursor-pointer"
-                    title="Command Palette (Cmd+K)"
-                  >
-                    <Command className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="text-[10px] font-semibold">⌘K</span>
-                  </button>
+                    <Download className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>{t.hero.downloadAts}</span>
+                  </a>
                 </div>
 
                 {/* Social Connect Icons Row */}
-                <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
                   <div className="flex items-center gap-2">
                     <a
                       href={contactData.contacts.github}
                       target="_blank"
                       rel="noopener noreferrer"
                       onMouseEnter={() => sound.playHover()}
-                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 hover:border-white/20 text-slate-400 hover:text-white flex items-center justify-center transition-all cursor-pointer"
+                      aria-label="GitHub profile"
+                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 hover:border-white/25 text-slate-300 hover:text-white hover:-translate-y-0.5 flex items-center justify-center transition-all duration-200 cursor-pointer"
                       title="GitHub (github.com/vorlun)"
                     >
                       <GithubIcon className="w-4 h-4" />
@@ -302,7 +287,8 @@ export default function HeroSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       onMouseEnter={() => sound.playHover()}
-                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-slate-400 hover:text-sky-300 flex items-center justify-center transition-all cursor-pointer"
+                      aria-label="Telegram profile"
+                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-slate-300 hover:text-sky-300 hover:-translate-y-0.5 flex items-center justify-center transition-all duration-200 cursor-pointer"
                       title="Telegram (@vorlun)"
                     >
                       <TelegramIcon className="w-4 h-4" />
@@ -313,7 +299,8 @@ export default function HeroSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       onMouseEnter={() => sound.playHover()}
-                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-400/40 text-slate-400 hover:text-blue-300 flex items-center justify-center transition-all cursor-pointer"
+                      aria-label="LinkedIn profile"
+                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-400/40 text-slate-300 hover:text-blue-300 hover:-translate-y-0.5 flex items-center justify-center transition-all duration-200 cursor-pointer"
                       title="LinkedIn (Humoyun Vorlun)"
                     >
                       <LinkedinIcon className="w-4 h-4" />
@@ -322,7 +309,8 @@ export default function HeroSection({
                     <a
                       href={`mailto:${contactData.contacts.email}`}
                       onMouseEnter={() => sound.playHover()}
-                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/40 text-slate-400 hover:text-cyan-300 flex items-center justify-center transition-all cursor-pointer"
+                      aria-label={`Send email to ${contactData.contacts.email}`}
+                      className="w-9 h-9 rounded-xl bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-300 hover:-translate-y-0.5 flex items-center justify-center transition-all duration-200 cursor-pointer"
                       title={`Email (${contactData.contacts.email})`}
                     >
                       <Mail className="w-4 h-4" />
@@ -330,7 +318,7 @@ export default function HeroSection({
                   </div>
 
                   {/* Clean Subtle Scroll Prompt */}
-                  <div className="text-[11px] font-mono text-slate-500 flex items-center gap-1.5">
+                  <div className="text-[11px] font-mono text-slate-300 flex items-center gap-1.5">
                     <span>{t.hero.scrollPrompt}</span>
                     <span className="text-cyan-400 animate-bounce">↓</span>
                   </div>
@@ -501,9 +489,9 @@ export default function HeroSection({
              ======================================================== */}
           <div className="w-full flex items-center justify-center pointer-events-auto">
             <div
-              className="bg-slate-950/80 backdrop-blur-xl border px-3.5 sm:px-5 py-2 rounded-2xl sm:rounded-full shadow-2xl flex items-center gap-2.5 sm:gap-4 max-w-full overflow-x-auto transition-all duration-300"
+              className="bg-slate-950/85 backdrop-blur-xl border px-3 sm:px-5 py-2 rounded-2xl sm:rounded-full shadow-2xl flex items-center gap-2 sm:gap-4 max-w-[calc(100vw-1.5rem)] transition-all duration-300"
               style={{
-                borderColor: `${nodeColor}40`,
+                borderColor: `${nodeColor}45`,
                 boxShadow: `0 0 25px ${nodeColor}20, 0 8px 32px rgba(0,0,0,0.6)`,
               }}
             >
@@ -514,7 +502,7 @@ export default function HeroSection({
                   setIsPaused((prev) => !prev);
                 }}
                 onMouseEnter={() => sound.playHover()}
-                className="p-1.5 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-xl hover:bg-white/10 text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0"
                 title={isPaused ? t.hero.resumeSimulation : t.hero.pauseSimulation}
                 aria-label="Pause/Resume Simulation"
               >
@@ -525,10 +513,10 @@ export default function HeroSection({
                 )}
               </button>
 
-              <div className="h-4 w-px bg-white/10 shrink-0" />
+              <div className="h-4 w-px bg-white/15 shrink-0" />
 
               {/* Active Stage Label */}
-              <div className="flex items-center gap-1.5 text-xs font-mono text-slate-300 shrink-0">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-slate-200 min-w-0 shrink">
                 <span
                   className="w-2 h-2 rounded-full shrink-0 transition-all duration-300"
                   style={{
@@ -537,7 +525,7 @@ export default function HeroSection({
                   }}
                 />
                 <span
-                  className="font-semibold transition-colors duration-300"
+                  className="font-semibold transition-colors duration-300 truncate max-w-[125px] sm:max-w-none"
                   style={{
                     color: activeStage !== 0 && activeStage !== 10 ? nodeColor : "#ffffff",
                   }}
@@ -548,29 +536,29 @@ export default function HeroSection({
                     ? t.hero.overview
                     : t.hero.solarPanorama}
                 </span>
-                <span className="text-slate-600 hidden sm:inline">•</span>
-                <span ref={progressSpanRef} className="text-slate-500 text-[11px] hidden sm:inline">
+                <span className="text-slate-400 hidden sm:inline">•</span>
+                <span ref={progressSpanRef} className="text-slate-300 text-[11px] hidden sm:inline whitespace-nowrap">
                   0% {t.hero.traversed}
                 </span>
               </div>
 
-              <div className="h-4 w-px bg-white/10 shrink-0 hidden md:block" />
+              <div className="h-4 w-px bg-white/15 shrink-0 hidden md:block" />
 
               {/* Miniature Planet Dots Bar */}
-              <div className="hidden md:flex items-center gap-1.5">
+              <div className="hidden md:flex items-center gap-1.5 shrink-0">
                 {/* Stage 0: Overview */}
                 <button
                   onClick={() => scrollToStage(0)}
                   onMouseEnter={() => sound.playHover()}
+                  aria-label={t.hero.overview}
                   className={`group relative transition-all duration-200 rounded-full cursor-pointer flex items-center justify-center ${
                     activeStage === 0
                       ? "px-2 py-0.5 bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-[10px] font-mono font-bold"
-                      : "w-2.5 h-2.5 bg-white/20 hover:bg-white/50"
+                      : "w-2.5 h-2.5 bg-white/25 hover:bg-white/60"
                   }`}
-                  title={t.hero.overview}
                 >
                   {activeStage === 0 ? t.hero.overview : null}
-                  <span className="absolute -top-7 px-2 py-0.5 rounded bg-slate-900 border border-white/10 text-[10px] font-mono text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-30">
+                  <span className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 border border-white/15 text-[11px] font-mono text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-40">
                     {t.hero.overview}
                   </span>
                 </button>
@@ -579,15 +567,15 @@ export default function HeroSection({
                 <button
                   onClick={() => scrollToStage(1)}
                   onMouseEnter={() => sound.playHover()}
+                  aria-label={solarData[0]?.name || "Sun"}
                   className={`group relative transition-all duration-200 rounded-full cursor-pointer flex items-center justify-center ${
                     activeStage === 1
                       ? "px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-mono font-bold"
-                      : "w-2.5 h-2.5 bg-amber-400/70 hover:bg-amber-300"
+                      : "w-2.5 h-2.5 bg-amber-400/75 hover:bg-amber-300 hover:scale-125"
                   }`}
-                  title="Sun"
                 >
                   {activeStage === 1 ? (solarData[0]?.name || "Sun") : null}
-                  <span className="absolute -top-7 px-2 py-0.5 rounded bg-slate-900 border border-white/10 text-[10px] font-mono text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-30">
+                  <span className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 border border-white/15 text-[11px] font-mono text-amber-200 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-40">
                     {solarData[0]?.name || "Sun"}
                   </span>
                 </button>
@@ -603,6 +591,7 @@ export default function HeroSection({
                       key={planet.name}
                       onClick={() => scrollToStage(stageNum)}
                       onMouseEnter={() => sound.playHover()}
+                      aria-label={planetName}
                       className={`group relative transition-all duration-200 rounded-full cursor-pointer flex items-center justify-center ${
                         isActive
                           ? "px-2 py-0.5 bg-white/15 text-white border text-[10px] font-mono font-bold"
@@ -614,10 +603,9 @@ export default function HeroSection({
                         color: isActive ? planet.colorHex : "transparent",
                         boxShadow: isActive ? `0 0 12px ${planet.colorHex}66` : "none",
                       }}
-                      title={planetName}
                     >
                       {isActive ? planetName : null}
-                      <span className="absolute -top-7 px-2 py-0.5 rounded bg-slate-900 border border-white/10 text-[10px] font-mono text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-30">
+                      <span className="absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 border border-white/15 text-[11px] font-mono text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-40">
                         {planetName}
                       </span>
                     </button>
@@ -625,22 +613,23 @@ export default function HeroSection({
                 })}
               </div>
 
-              <div className="h-4 w-px bg-white/10 shrink-0" />
+              <div className="h-4 w-px bg-white/15 shrink-0" />
 
               {/* Prev / Next Chevrons */}
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <button
                   onClick={() => scrollToStage(Math.max(0, activeStage - 1))}
                   onMouseEnter={() => sound.playHover()}
                   disabled={activeStage === 0}
-                  className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label={t.hero.prev}
+                  className="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   title={t.hero.prev}
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
                 <span
-                  className="text-[11px] font-mono px-1 transition-colors duration-300"
+                  className="text-[11px] font-mono px-1 transition-colors duration-300 tabular-nums"
                   style={{ color: nodeColor }}
                 >
                   {activeStage + 1}/11
@@ -650,7 +639,8 @@ export default function HeroSection({
                   onClick={() => scrollToStage(Math.min(10, activeStage + 1))}
                   onMouseEnter={() => sound.playHover()}
                   disabled={activeStage === 10}
-                  className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label={t.hero.next}
+                  className="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white disabled:opacity-25 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   title={t.hero.next}
                 >
                   <ChevronRight className="w-4 h-4" />

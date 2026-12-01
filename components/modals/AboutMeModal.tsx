@@ -83,7 +83,7 @@ export default function AboutMeModal({ isOpen, onClose, onOpenCV }: AboutMeModal
             Qisqa Ma&apos;lumot (Summary)
           </div>
           <p className="text-sm text-slate-200 leading-relaxed font-sans">
-            Yuqori yuklamali va keng ko&apos;lamli server arxitekturalari, zamonaviy reaktiv frontend ekotizimlari hamda sun&apos;iy intellekt (LLM &amp; Autonomous Agents) konveyerlarini yaratishga ixtisoslashgan Senior Fullstack &amp; AI Systems muhandisi. Har bir tizimni xavfsizlik (RBAC), toza arxitektura (FSD / Clean Architecture) va yuqori unumdorlik standartlarida qurishga intilaman.
+            Yuqori yuklamali va keng ko&apos;lamli server arxitekturalari, zamonaviy reaktiv frontend ekotizimlari hamda sun&apos;iy intellekt (LLM &amp; Autonomous Agents) konveyerlarini yaratishga ixtisoslashgan Fullstack &amp; AI Systems muhandisi. Har bir tizimni xavfsizlik (RBAC), toza arxitektura (FSD / Clean Architecture) va yuqori unumdorlik standartlarida qurishga intilaman.
           </p>
         </div>
 

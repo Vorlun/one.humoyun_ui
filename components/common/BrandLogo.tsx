@@ -60,7 +60,9 @@ export default function BrandLogo({
         width={size}
         height={size}
         priority
-        className={`w-full h-full object-contain ${isFullCard ? "p-0.5" : "p-1.5"}`}
+        className={`w-full h-full object-contain ${isFullCard ? "p-0.5" : "p-1.5"} ${
+          variant === "mark" ? "mix-blend-screen" : ""
+        }`}
       />
     </div>
   );
