@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { sound } from "@/ui/lib/sound";
 import { useLanguage, type Language } from "@/providers/LanguageProvider";
 import { getTranslations } from "@/ui/data/translations";
@@ -28,6 +29,9 @@ interface NavbarProps {
   activeColor?: string;
 }
 
+const VISION_GLASS_ISLAND =
+  "bg-[#060b19]/70 backdrop-blur-2xl border-t border-l border-b border-r border-t-white/15 border-l-white/15 border-b-white/5 border-r-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.6)]";
+
 export default function Navbar({
   onOpenCommandPalette,
   onOpenCV,
@@ -39,6 +43,7 @@ export default function Navbar({
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState("");
   const pathname = usePathname();
   const { language, setLanguage } = useLanguage();
   const t = getTranslations(language);
@@ -47,8 +52,17 @@ export default function Navbar({
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
+    const handleHashChange = () => {
+      setActiveHash(window.location.hash);
+    };
+
+    handleHashChange();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("hashchange", handleHashChange);
+    };
   }, []);
 
   const navItems = [
@@ -85,76 +99,74 @@ export default function Navbar({
     },
   ];
 
+  const isNavItemActive = (href?: string) => {
+    if (!href) return false;
+    if (href === "/") return pathname === "/";
+    if (href.startsWith("/timeline#")) {
+      if (pathname !== "/timeline") return false;
+      const hashPart = href.slice(href.indexOf("#"));
+      if (!activeHash) return href === "/timeline#experience";
+      return activeHash === hashPart;
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
   const languagesList: Language[] = ["en", "uz", "ru"];
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#05070d]/90 backdrop-blur-2xl border-b shadow-xl shadow-black/50 py-2.5"
-          : "bg-gradient-to-b from-[#05070d]/90 via-[#05070d]/55 to-transparent py-3.5"
+      className={`fixed top-0 left-0 right-0 z-40 pointer-events-none transition-all duration-300 ${
+        scrolled ? "py-2.5" : "py-3.5 sm:py-4"
       }`}
-      style={{
-        borderBottomColor: scrolled ? `${activeColor}30` : "transparent",
-      }}
     >
-      {/* Dynamic top accent light beam matching current celestial body */}
+      {/* Dynamic top Event Horizon light beam matching current celestial body */}
       <div
-        className="absolute top-0 left-0 right-0 h-0.5 opacity-80 transition-all duration-500 pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-px opacity-80 transition-all duration-500 pointer-events-none"
         style={{
-          background: `linear-gradient(90deg, transparent 0%, ${activeColor}40 20%, ${activeColor} 50%, ${activeColor}40 80%, transparent 100%)`,
-          boxShadow: `0 0 12px ${activeColor}80`,
+          background: `linear-gradient(90deg, transparent 0%, ${activeColor}45 20%, ${activeColor} 50%, ${activeColor}45 80%, transparent 100%)`,
+          boxShadow: `0 0 14px ${activeColor}85`,
         }}
       />
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 xl:gap-5">
-          {/* Brand Logo */}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2.5 xl:gap-4">
+          {/* 1. LEFT FLOATING ISLAND: Brand Logo & Live Orbital Status */}
           <Link
             href="/"
             onClick={() => sound.playClick()}
             onMouseEnter={() => sound.playHover()}
-            className="flex items-center gap-3 group cursor-pointer shrink-0"
+            className={`pointer-events-auto flex items-center gap-2.5 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 rounded-2xl ${VISION_GLASS_ISLAND} group cursor-pointer shrink-0 transition-all duration-200 hover:border-t-white/25 hover:border-l-white/25`}
           >
             <BrandLogo
-              size={46}
+              size={42}
               variant="mark"
               accentColor={activeColor}
-              className="rounded-2xl group-hover:scale-105"
+              className="rounded-xl group-hover:scale-105"
             />
             <div className="flex flex-col leading-tight">
-              <div className="flex items-center gap-1.5 font-mono text-sm sm:text-[15px] font-bold tracking-tight text-white whitespace-nowrap">
+              <div className="flex items-center gap-1.5 font-mono text-xs sm:text-sm font-bold tracking-tight text-white whitespace-nowrap">
                 <span>HUMOYUN</span>
                 <span style={{ color: activeColor }}>/</span>
                 <span className="text-slate-400 group-hover:text-slate-200 transition-colors font-medium">
                   VORLUN
                 </span>
               </div>
-              <div
-                className="flex items-center gap-1.5 text-[10px] font-mono tracking-wider uppercase whitespace-nowrap transition-colors duration-300 mt-0.5"
-                style={{ color: activeColor }}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0"
-                  style={{
-                    backgroundColor: activeColor,
-                    boxShadow: `0 0 6px ${activeColor}`,
-                  }}
-                />
-                <span>{t.navbar.systemSubtitle}</span>
+              <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-wider uppercase whitespace-nowrap text-slate-300 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.9)] shrink-0" />
+                <span className="text-sky-300/90">ORBITAL SYS</span>
+                <span className="text-slate-500">•</span>
+                <span className="text-emerald-400 font-semibold">ONLINE</span>
               </div>
             </div>
           </Link>
 
-          {/* Center Navigation Links (Single-line zero-wrap pill on desktop xl+) */}
+          {/* 2. CENTER FLOATING ISLAND: VisionOS Navigation Capsule */}
           <nav
-            className="hidden xl:flex items-center gap-0.5 bg-[#080d17]/80 border rounded-full px-2 py-1.5 backdrop-blur-xl shadow-lg shadow-black/30 transition-colors duration-300"
-            style={{
-              borderColor: `${activeColor}28`,
-            }}
+            className={`pointer-events-auto hidden xl:flex items-center gap-1 px-2 py-1.5 rounded-full ${VISION_GLASS_ISLAND} shrink-0`}
+            aria-label="Primary Navigation"
           >
             {navItems.map((item) => {
-              const isActive = item.href ? pathname === item.href : false;
+              const isActive = isNavItemActive(item.href);
               if (item.onClick) {
                 return (
                   <button
@@ -164,7 +176,7 @@ export default function Navbar({
                       item.onClick?.();
                     }}
                     onMouseEnter={() => sound.playHover()}
-                    className="px-3 py-1.5 text-xs font-mono rounded-full text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
+                    className="relative px-3 py-1.5 text-xs font-mono rounded-full text-slate-300 hover:bg-white/5 hover:text-white transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {item.label}
                   </button>
@@ -177,42 +189,42 @@ export default function Navbar({
                   href={item.href || "#"}
                   onClick={() => {
                     sound.playClick();
+                    if (item.href?.includes("#")) {
+                      setActiveHash(item.href.slice(item.href.indexOf("#")));
+                    }
                     if (item.isCore && pathname === "/") {
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }
                   }}
                   onMouseEnter={() => sound.playHover()}
-                  className={`px-3 py-1.5 text-xs font-mono rounded-full transition-all duration-150 whitespace-nowrap shrink-0 ${
+                  className={`relative px-3 py-1.5 text-xs font-mono rounded-full flex items-center gap-1.5 transition-all duration-200 whitespace-nowrap shrink-0 ${
                     isActive
-                      ? "border font-semibold shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-white/[0.06]"
+                      ? "text-sky-300 font-semibold"
+                      : "text-slate-300 hover:bg-white/5 hover:text-white"
                   }`}
-                  style={
-                    isActive
-                      ? {
-                          backgroundColor: `${activeColor}1f`,
-                          borderColor: `${activeColor}55`,
-                          color: activeColor,
-                          boxShadow: `0 0 12px ${activeColor}22`,
-                        }
-                      : undefined
-                  }
                 >
-                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="navbar-active-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-sky-500/15 border border-sky-400/30 shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+                    />
+                  )}
+                  {isActive && (
+                    <span className="relative z-10 w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.95)] shrink-0" />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Action Icons & Language Switcher */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* 3. RIGHT FLOATING ISLAND: Utilities (Lang, Cmd+K, Sound, Interactive CV) */}
+          <div
+            className={`pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 rounded-2xl ${VISION_GLASS_ISLAND} shrink-0`}
+          >
             {/* Desktop Language Switcher: EN | UZ | RU */}
-            <div
-              className="hidden sm:flex items-center p-0.5 rounded-xl bg-[#080d17]/80 border backdrop-blur-md transition-colors duration-300 shrink-0"
-              style={{
-                borderColor: `${activeColor}28`,
-              }}
-            >
+            <div className="hidden sm:flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/10 shrink-0">
               {languagesList.map((lang) => {
                 const isActive = language === lang;
                 return (
@@ -220,21 +232,11 @@ export default function Navbar({
                     key={lang}
                     onClick={() => setLanguage(lang)}
                     onMouseEnter={() => sound.playHover()}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold uppercase transition-all cursor-pointer whitespace-nowrap ${
+                    className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold uppercase transition-all duration-200 cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? "border shadow-sm"
-                        : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+                        ? "bg-sky-500/20 border border-sky-400/40 text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.2)]"
+                        : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
                     }`}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: `${activeColor}25`,
-                            borderColor: `${activeColor}60`,
-                            color: activeColor,
-                            boxShadow: `0 0 10px ${activeColor}30`,
-                          }
-                        : undefined
-                    }
                     title={`Switch to ${lang.toUpperCase()}`}
                   >
                     {lang}
@@ -249,23 +251,12 @@ export default function Navbar({
                 onOpenCommandPalette();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#080d17]/80 hover:bg-white/[0.08] border text-xs font-mono text-slate-300 hover:text-white transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
-              style={{
-                borderColor: `${activeColor}28`,
-              }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono text-slate-300 hover:text-white transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
               title="Command Palette (Cmd+K)"
+              aria-label="Open Command Palette"
             >
-              <Command
-                className="w-3.5 h-3.5 transition-colors duration-300 shrink-0"
-                style={{ color: activeColor }}
-              />
-              <kbd
-                className="hidden sm:inline px-1.5 py-0.5 rounded text-[10px] leading-none transition-colors duration-300"
-                style={{
-                  backgroundColor: `${activeColor}20`,
-                  color: activeColor,
-                }}
-              >
+              <Command className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <kbd className="hidden sm:inline px-1.5 py-0.5 rounded text-[10px] leading-none bg-sky-500/15 text-sky-300 border border-sky-400/20">
                 K
               </kbd>
             </button>
@@ -273,39 +264,27 @@ export default function Navbar({
             <button
               onClick={onToggleSound}
               onMouseEnter={() => sound.playHover()}
-              className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#080d17]/80 hover:bg-white/[0.08] border text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
-              style={{
-                borderColor: `${activeColor}28`,
-              }}
+              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white transition-all duration-200 cursor-pointer shrink-0"
               title={isMuted ? "Enable Sound Effects" : "Mute Sound Effects"}
               aria-label="Toggle Sound"
             >
               {isMuted ? (
                 <VolumeX className="w-4 h-4 text-slate-500" />
               ) : (
-                <Volume2
-                  className="w-4 h-4 transition-colors duration-300"
-                  style={{ color: activeColor }}
-                />
+                <Volume2 className="w-4 h-4 text-sky-400" />
               )}
             </button>
 
-            {/* Clean Interactive CV Action */}
+            {/* Premium Interactive CV Action */}
             <button
               onClick={() => {
                 sound.playClick();
                 onOpenCV();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-mono font-semibold transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0 hover:brightness-110"
-              style={{
-                backgroundColor: `${activeColor}1c`,
-                borderColor: `${activeColor}50`,
-                color: activeColor,
-                boxShadow: `0 0 14px ${activeColor}22`,
-              }}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500/20 to-indigo-500/20 border border-sky-400/40 text-sky-200 hover:text-white hover:border-sky-300 hover:shadow-[0_0_24px_rgba(56,189,248,0.35)] text-xs font-mono font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: activeColor }} />
+              <FileText className="w-3.5 h-3.5 text-sky-300 shrink-0" />
               <span>{t.navbar.interactiveCv}</span>
             </button>
 
@@ -313,144 +292,130 @@ export default function Navbar({
             <button
               onClick={() => {
                 sound.playClick();
-                setMobileMenuOpen(!mobileMenuOpen);
+                setMobileMenuOpen((prev) => !prev);
               }}
-              className="xl:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-[#080d17]/80 border text-slate-300 hover:text-white cursor-pointer transition-colors shrink-0"
-              style={{
-                borderColor: `${activeColor}28`,
-              }}
+              className="xl:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-200 hover:text-white transition-all duration-200 cursor-pointer shrink-0"
               aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile & Tablet Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden bg-[#060912]/95 border-b border-white/10 px-4 pt-3 pb-5 space-y-2 backdrop-blur-2xl animate-in slide-in-from-top-2 duration-200">
-          {/* Mobile Language Switcher */}
-          <div className="flex items-center justify-between pb-2 border-b border-white/10">
-            <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
-              <Languages className="w-3.5 h-3.5" style={{ color: activeColor }} />
-              <span>Language:</span>
-            </span>
-            <div
-              className="flex items-center p-0.5 rounded-xl bg-white/5 border"
-              style={{ borderColor: `${activeColor}25` }}
-            >
-              {languagesList.map((lang) => {
-                const isActive = language === lang;
-                return (
-                  <button
-                    key={lang}
-                    onClick={() => setLanguage(lang)}
-                    className={`px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase transition-all ${
-                      isActive
-                        ? "border shadow-sm"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: `${activeColor}25`,
-                            borderColor: `${activeColor}50`,
-                            color: activeColor,
-                          }
-                        : undefined
-                    }
-                  >
-                    {lang}
-                  </button>
-                );
-              })}
+      {/* Mobile & Tablet VisionOS Glass Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-auto xl:hidden mx-3 sm:mx-6 mt-2.5 rounded-2xl bg-[#060b19]/85 backdrop-blur-2xl border-t border-l border-b border-r border-t-white/15 border-l-white/15 border-b-white/5 border-r-white/5 shadow-[0_16px_48px_rgba(0,0,0,0.75)] p-4 space-y-3"
+          >
+            {/* Mobile Language Switcher */}
+            <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+              <span className="text-xs font-mono text-slate-300 flex items-center gap-1.5">
+                <Languages className="w-3.5 h-3.5 text-sky-400" />
+                <span>Language:</span>
+              </span>
+              <div className="flex items-center p-0.5 rounded-xl bg-white/[0.04] border border-white/10">
+                {languagesList.map((lang) => {
+                  const isActive = language === lang;
+                  return (
+                    <button
+                      key={lang}
+                      onClick={() => setLanguage(lang)}
+                      className={`px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-sky-500/20 border border-sky-400/40 text-sky-300"
+                          : "text-slate-400 hover:text-white border border-transparent"
+                      }`}
+                    >
+                      {lang}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            {navItems.map((item) => {
-              const isActive = item.href ? pathname === item.href : false;
-              if (item.onClick) {
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {navItems.map((item) => {
+                const isActive = isNavItemActive(item.href);
+                if (item.onClick) {
+                  return (
+                    <button
+                      key={item.label}
+                      onClick={() => {
+                        sound.playClick();
+                        setMobileMenuOpen(false);
+                        item.onClick?.();
+                      }}
+                      className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-mono text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer"
+                    >
+                      {item.label}
+                    </button>
+                  );
+                }
+
                 return (
-                  <button
+                  <Link
                     key={item.label}
+                    href={item.href || "#"}
                     onClick={() => {
                       sound.playClick();
                       setMobileMenuOpen(false);
-                      item.onClick?.();
+                      if (item.href?.includes("#")) {
+                        setActiveHash(item.href.slice(item.href.indexOf("#")));
+                      }
+                      if (item.isCore && pathname === "/") {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }
                     }}
-                    className="w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-mono text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-mono transition-all duration-200 ${
+                      isActive
+                        ? "bg-sky-500/15 border border-sky-400/30 text-sky-300 font-semibold shadow-[0_0_16px_rgba(56,189,248,0.18)]"
+                        : "text-slate-300 hover:text-white hover:bg-white/5 border border-transparent"
+                    }`}
                   >
-                    {item.label}
-                  </button>
+                    {isActive && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)] shrink-0" />
+                    )}
+                    <span>{item.label}</span>
+                  </Link>
                 );
-              }
+              })}
+            </div>
 
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href || "#"}
-                  onClick={() => {
-                    sound.playClick();
-                    setMobileMenuOpen(false);
-                    if (item.isCore && pathname === "/") {
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                  }}
-                  className={`block px-3.5 py-2.5 rounded-xl text-sm font-mono transition-colors ${
-                    isActive
-                      ? "font-bold border"
-                      : "text-slate-300 hover:text-white hover:bg-white/5"
-                  }`}
-                  style={
-                    isActive
-                      ? {
-                          backgroundColor: `${activeColor}20`,
-                          borderColor: `${activeColor}40`,
-                          color: activeColor,
-                        }
-                      : undefined
-                  }
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-2 grid grid-cols-2 gap-2">
-            <a
-              href="/cv_ats.pdf"
-              download="Humoyun_Ruzimuratov_CV_ATS.pdf"
-              onClick={() => {
-                sound.playSuccess();
-                setMobileMenuOpen(false);
-              }}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-medium cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>{t.navbar.downloadCv}</span>
-            </a>
-            <button
-              onClick={() => {
-                sound.playClick();
-                setMobileMenuOpen(false);
-                onOpenCV();
-              }}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-mono font-medium cursor-pointer transition-colors"
-              style={{
-                backgroundColor: `${activeColor}20`,
-                borderColor: `${activeColor}40`,
-                color: activeColor,
-              }}
-            >
-              <FileText className="w-3.5 h-3.5" style={{ color: activeColor }} />
-              <span>{t.navbar.interactiveCv}</span>
-            </button>
-          </div>
-        </div>
-      )}
+            <div className="pt-2 grid grid-cols-2 gap-2">
+              <a
+                href="/cv_ats.pdf"
+                download="Humoyun_Ruzimuratov_CV_ATS.pdf"
+                onClick={() => {
+                  sound.playSuccess();
+                  setMobileMenuOpen(false);
+                }}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-mono font-medium cursor-pointer hover:bg-emerald-500/25 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t.navbar.downloadCv}</span>
+              </a>
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  setMobileMenuOpen(false);
+                  onOpenCV();
+                }}
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-sky-500/20 to-indigo-500/20 border border-sky-400/40 text-sky-200 hover:border-sky-300 text-xs font-mono font-semibold cursor-pointer transition-all"
+              >
+                <FileText className="w-3.5 h-3.5 text-sky-300" />
+                <span>{t.navbar.interactiveCv}</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

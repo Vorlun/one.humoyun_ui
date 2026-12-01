@@ -205,9 +205,9 @@ export default function HeroSection({
              -------------------------------------------------------- */}
           {isOverviewStage && (
             <div className="max-w-lg lg:max-w-xl pointer-events-auto my-auto animate-in fade-in duration-500">
-              <div className="bg-slate-950/60 backdrop-blur-xl border border-white/10 hover:border-cyan-500/30 rounded-3xl p-6 sm:p-8 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.08)] relative overflow-hidden transition-all duration-300">
+              <div className="bg-[#060b19]/65 backdrop-blur-2xl border-t border-l border-b border-r border-t-white/15 border-l-white/15 border-b-white/5 border-r-white/5 hover:border-t-sky-400/35 hover:border-l-sky-400/35 rounded-3xl p-6 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all duration-300">
                 {/* Subtle top accent gradient */}
-                <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-cyan-400/70 to-transparent" />
+                <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-sky-400/70 to-transparent" />
 
                 {/* Minimal Status Pill + Brand Mark */}
                 <div className="flex items-center justify-between gap-3 mb-5">
