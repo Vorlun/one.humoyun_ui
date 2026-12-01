@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getApiBaseUrl } from "@/ui/lib/api";
+import { getBackendTargetUrl } from "@/ui/lib/api";
 
 export async function GET() {
   try {
-    const res = await fetch(`${getApiBaseUrl()}/telemetry`, {
+    const res = await fetch(`${getBackendTargetUrl()}/telemetry`, {
       cache: "no-store",
     });
     const data = await res.json();

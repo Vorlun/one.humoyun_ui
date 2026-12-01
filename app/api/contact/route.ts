@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getApiBaseUrl } from "@/ui/lib/api";
+import { getBackendTargetUrl } from "@/ui/lib/api";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const res = await fetch(`${getApiBaseUrl()}/contact`, {
+    const res = await fetch(`${getBackendTargetUrl()}/contact`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

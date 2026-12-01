@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getApiBaseUrl } from "@/ui/lib/api";
+import { getBackendTargetUrl } from "@/ui/lib/api";
 
 export async function GET(request: Request) {
   try {
     const { search } = new URL(request.url);
-    const res = await fetch(`${getApiBaseUrl()}/portfolio${search}`, {
+    const res = await fetch(`${getBackendTargetUrl()}/portfolio${search}`, {
       cache: "no-store",
     });
 
