@@ -13,10 +13,10 @@ import {
   VolumeX,
   Menu,
   X,
-  Orbit,
   Download,
   Languages,
 } from "lucide-react";
+import BrandLogo from "../common/BrandLogo";
 
 interface NavbarProps {
   onOpenCommandPalette: () => void;
@@ -116,19 +116,12 @@ export default function Navbar({
             onMouseEnter={() => sound.playHover()}
             className="flex items-center gap-2.5 group cursor-pointer"
           >
-            <div
-              className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-300 shadow-inner"
-              style={{
-                backgroundColor: `${activeColor}15`,
-                borderColor: `${activeColor}40`,
-                boxShadow: `0 0 14px ${activeColor}25`,
-              }}
-            >
-              <Orbit
-                className="w-4 h-4 group-hover:rotate-45 transition-transform duration-300"
-                style={{ color: activeColor }}
-              />
-            </div>
+            <BrandLogo
+              size={38}
+              variant="mark"
+              accentColor={activeColor}
+              className="group-hover:scale-105"
+            />
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5 font-mono text-sm font-bold tracking-tight text-white">
                 <span>HUMOYUN</span>

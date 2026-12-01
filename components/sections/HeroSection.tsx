@@ -34,6 +34,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, TelegramIcon } from "../common/BrandIcons";
+import BrandLogo from "../common/BrandLogo";
 import SunTelemetryCard from "./SunTelemetryCard";
 
 interface HeroSectionProps {
@@ -211,13 +212,16 @@ export default function HeroSection({
                 {/* Subtle top accent gradient */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-cyan-500/60 via-sky-400/40 to-amber-300/40" />
 
-                {/* Minimal Status Pill */}
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono mb-4">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  <span>{t.hero.statusAvailable}</span>
+                {/* Minimal Status Pill + Brand Mark */}
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    <span>{t.hero.statusAvailable}</span>
+                  </div>
+                  <BrandLogo size={42} variant="mark" accentColor="#38bdf8" className="rounded-2xl" />
                 </div>
 
                 {/* Developer Headline */}

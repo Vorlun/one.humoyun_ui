@@ -2,7 +2,8 @@
 
 import React from "react";
 import { sound } from "@/ui/lib/sound";
-import { ArrowUp, Terminal } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import BrandLogo from "../common/BrandLogo";
 import { useTelemetry } from "@/ui/hooks/useTelemetry";
 import { useLanguage } from "@/providers/LanguageProvider";
 import { getTranslations } from "@/ui/data/translations";
@@ -70,8 +71,8 @@ export default function Footer({ activeColor = "#38bdf8" }: FooterProps) {
         </div>
 
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 transition-colors duration-300" style={{ color: activeColor }} />
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size={26} variant="mark" accentColor={activeColor} className="rounded-lg" />
             <span className="text-slate-300 font-bold">HUMOYUN RUZIMURATOV (VORLUN)</span>
             <span className="text-slate-600">&bull;</span>
             <span className="text-slate-500">

@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 export const alt = "Humoyun Ruzimuratov (Vorlun) — AI-Powered Fullstack Developer";
 export const size = {
@@ -7,7 +9,10 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logoBuffer = await readFile(path.join(process.cwd(), "public/logo-dark.png"));
+  const logoDataUri = `data:image/png;base64,${logoBuffer.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -27,12 +32,22 @@ export default function OpenGraphImage() {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "12px",
+            gap: "20px",
             fontSize: 22,
             color: "#38bdf8",
             letterSpacing: "0.14em",
           }}
         >
+          <img
+            src={logoDataUri}
+            alt="H1 Logo"
+            width={68}
+            height={68}
+            style={{
+              borderRadius: "16px",
+              border: "2px solid rgba(56, 189, 248, 0.45)",
+            }}
+          />
           <span>VORLUN // AI SYSTEMS & FULLSTACK ENGINEERING</span>
         </div>
 
