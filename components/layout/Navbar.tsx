@@ -47,7 +47,7 @@ export default function Navbar({
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -91,39 +91,39 @@ export default function Navbar({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? "bg-[#05070d]/85 backdrop-blur-xl border-b shadow-lg shadow-black/40 py-3"
-          : "bg-transparent py-4 sm:py-5"
+          ? "bg-[#05070d]/90 backdrop-blur-2xl border-b shadow-xl shadow-black/50 py-2.5"
+          : "bg-gradient-to-b from-[#05070d]/90 via-[#05070d]/55 to-transparent py-3.5"
       }`}
       style={{
         borderBottomColor: scrolled ? `${activeColor}30` : "transparent",
       }}
     >
-      {/* Dynamic top ambient light beam matching current celestial body */}
+      {/* Dynamic top accent light beam matching current celestial body */}
       <div
-        className="absolute top-0 left-0 right-0 h-0.5 opacity-75 transition-all duration-500 pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-0.5 opacity-80 transition-all duration-500 pointer-events-none"
         style={{
           background: `linear-gradient(90deg, transparent 0%, ${activeColor}40 20%, ${activeColor} 50%, ${activeColor}40 80%, transparent 100%)`,
           boxShadow: `0 0 12px ${activeColor}80`,
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-3 xl:gap-5">
           {/* Brand Logo */}
           <Link
             href="/"
             onClick={() => sound.playClick()}
             onMouseEnter={() => sound.playHover()}
-            className="flex items-center gap-2.5 group cursor-pointer"
+            className="flex items-center gap-3 group cursor-pointer shrink-0"
           >
             <BrandLogo
-              size={38}
+              size={46}
               variant="mark"
               accentColor={activeColor}
-              className="group-hover:scale-105"
+              className="rounded-2xl group-hover:scale-105"
             />
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 font-mono text-sm font-bold tracking-tight text-white">
+            <div className="flex flex-col leading-tight">
+              <div className="flex items-center gap-1.5 font-mono text-sm sm:text-[15px] font-bold tracking-tight text-white whitespace-nowrap">
                 <span>HUMOYUN</span>
                 <span style={{ color: activeColor }}>/</span>
                 <span className="text-slate-400 group-hover:text-slate-200 transition-colors font-medium">
@@ -131,11 +131,11 @@ export default function Navbar({
                 </span>
               </div>
               <div
-                className="flex items-center gap-1 text-[10px] font-mono transition-colors duration-300"
+                className="flex items-center gap-1.5 text-[10px] font-mono tracking-wider uppercase whitespace-nowrap transition-colors duration-300 mt-0.5"
                 style={{ color: activeColor }}
               >
                 <span
-                  className="w-1.5 h-1.5 rounded-full animate-pulse"
+                  className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0"
                   style={{
                     backgroundColor: activeColor,
                     boxShadow: `0 0 6px ${activeColor}`,
@@ -146,11 +146,11 @@ export default function Navbar({
             </div>
           </Link>
 
-          {/* Center Navigation Links */}
+          {/* Center Navigation Links (Single-line zero-wrap pill on desktop xl+) */}
           <nav
-            className="hidden lg:flex items-center gap-1 bg-slate-950/60 border rounded-full px-3 py-1.5 backdrop-blur-md shadow-inner transition-colors duration-300"
+            className="hidden xl:flex items-center gap-0.5 bg-[#080d17]/80 border rounded-full px-2 py-1.5 backdrop-blur-xl shadow-lg shadow-black/30 transition-colors duration-300"
             style={{
-              borderColor: `${activeColor}25`,
+              borderColor: `${activeColor}28`,
             }}
           >
             {navItems.map((item) => {
@@ -164,7 +164,7 @@ export default function Navbar({
                       item.onClick?.();
                     }}
                     onMouseEnter={() => sound.playHover()}
-                    className="px-3 py-1 text-xs font-mono rounded-full text-slate-300 hover:text-white hover:bg-white/5 transition-all duration-150 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-mono rounded-full text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {item.label}
                   </button>
@@ -182,18 +182,18 @@ export default function Navbar({
                     }
                   }}
                   onMouseEnter={() => sound.playHover()}
-                  className={`px-3 py-1 text-xs font-mono rounded-full transition-all duration-150 ${
+                  className={`px-3 py-1.5 text-xs font-mono rounded-full transition-all duration-150 whitespace-nowrap shrink-0 ${
                     isActive
                       ? "border font-semibold shadow-sm"
-                      : "text-slate-300 hover:text-white hover:bg-white/5"
+                      : "text-slate-300 hover:text-white hover:bg-white/[0.06]"
                   }`}
                   style={
                     isActive
                       ? {
-                          backgroundColor: `${activeColor}20`,
-                          borderColor: `${activeColor}50`,
+                          backgroundColor: `${activeColor}1f`,
+                          borderColor: `${activeColor}55`,
                           color: activeColor,
-                          boxShadow: `0 0 12px ${activeColor}25`,
+                          boxShadow: `0 0 12px ${activeColor}22`,
                         }
                       : undefined
                   }
@@ -205,12 +205,12 @@ export default function Navbar({
           </nav>
 
           {/* Right Action Icons & Language Switcher */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Desktop Language Switcher: EN | UZ | RU */}
             <div
-              className="flex items-center p-0.5 rounded-xl bg-white/5 border backdrop-blur-md transition-colors duration-300"
+              className="hidden sm:flex items-center p-0.5 rounded-xl bg-[#080d17]/80 border backdrop-blur-md transition-colors duration-300 shrink-0"
               style={{
-                borderColor: `${activeColor}25`,
+                borderColor: `${activeColor}28`,
               }}
             >
               {languagesList.map((lang) => {
@@ -220,7 +220,7 @@ export default function Navbar({
                     key={lang}
                     onClick={() => setLanguage(lang)}
                     onMouseEnter={() => sound.playHover()}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold uppercase transition-all cursor-pointer ${
+                    className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold uppercase transition-all cursor-pointer whitespace-nowrap ${
                       isActive
                         ? "border shadow-sm"
                         : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
@@ -249,19 +249,18 @@ export default function Navbar({
                 onOpenCommandPalette();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/4 hover:bg-white/8 border text-xs font-mono text-slate-300 hover:text-white transition-all shadow-sm cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#080d17]/80 hover:bg-white/[0.08] border text-xs font-mono text-slate-300 hover:text-white transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0"
               style={{
-                borderColor: `${activeColor}25`,
+                borderColor: `${activeColor}28`,
               }}
               title="Command Palette (Cmd+K)"
             >
               <Command
-                className="w-3.5 h-3.5 transition-colors duration-300"
+                className="w-3.5 h-3.5 transition-colors duration-300 shrink-0"
                 style={{ color: activeColor }}
               />
-              <span className="hidden sm:inline text-slate-400">Cmd</span>
               <kbd
-                className="hidden sm:inline px-1 py-0.2 rounded text-[10px] transition-colors duration-300"
+                className="hidden sm:inline px-1.5 py-0.5 rounded text-[10px] leading-none transition-colors duration-300"
                 style={{
                   backgroundColor: `${activeColor}20`,
                   color: activeColor,
@@ -274,11 +273,12 @@ export default function Navbar({
             <button
               onClick={onToggleSound}
               onMouseEnter={() => sound.playHover()}
-              className="p-2 rounded-xl bg-white/4 hover:bg-white/8 border text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#080d17]/80 hover:bg-white/[0.08] border text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
               style={{
-                borderColor: `${activeColor}25`,
+                borderColor: `${activeColor}28`,
               }}
               title={isMuted ? "Enable Sound Effects" : "Mute Sound Effects"}
+              aria-label="Toggle Sound"
             >
               {isMuted ? (
                 <VolumeX className="w-4 h-4 text-slate-500" />
@@ -297,27 +297,27 @@ export default function Navbar({
                 onOpenCV();
               }}
               onMouseEnter={() => sound.playHover()}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-mono font-medium transition-all shadow-sm cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-mono font-semibold transition-all shadow-sm cursor-pointer whitespace-nowrap shrink-0 hover:brightness-110"
               style={{
-                backgroundColor: `${activeColor}15`,
-                borderColor: `${activeColor}40`,
+                backgroundColor: `${activeColor}1c`,
+                borderColor: `${activeColor}50`,
                 color: activeColor,
-                boxShadow: `0 0 12px ${activeColor}20`,
+                boxShadow: `0 0 14px ${activeColor}22`,
               }}
             >
-              <FileText className="w-3.5 h-3.5" style={{ color: activeColor }} />
+              <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: activeColor }} />
               <span>{t.navbar.interactiveCv}</span>
             </button>
 
-            {/* Mobile Hamburger Button */}
+            {/* Mobile / Tablet Hamburger Button */}
             <button
               onClick={() => {
                 sound.playClick();
                 setMobileMenuOpen(!mobileMenuOpen);
               }}
-              className="md:hidden p-2 rounded-xl bg-white/4 border text-slate-300 hover:text-white cursor-pointer transition-colors"
+              className="xl:hidden w-9 h-9 flex items-center justify-center rounded-xl bg-[#080d17]/80 border text-slate-300 hover:text-white cursor-pointer transition-colors shrink-0"
               style={{
-                borderColor: `${activeColor}25`,
+                borderColor: `${activeColor}28`,
               }}
               aria-label="Toggle mobile menu"
             >
@@ -327,9 +327,9 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile & Tablet Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-950/95 border-b border-white/10 px-4 pt-3 pb-5 space-y-3 backdrop-blur-xl animate-in slide-in-from-top-2 duration-200">
+        <div className="xl:hidden bg-[#060912]/95 border-b border-white/10 px-4 pt-3 pb-5 space-y-2 backdrop-blur-2xl animate-in slide-in-from-top-2 duration-200">
           {/* Mobile Language Switcher */}
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
@@ -368,54 +368,56 @@ export default function Navbar({
             </div>
           </div>
 
-          {navItems.map((item) => {
-            const isActive = item.href ? pathname === item.href : false;
-            if (item.onClick) {
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {navItems.map((item) => {
+              const isActive = item.href ? pathname === item.href : false;
+              if (item.onClick) {
+                return (
+                  <button
+                    key={item.label}
+                    onClick={() => {
+                      sound.playClick();
+                      setMobileMenuOpen(false);
+                      item.onClick?.();
+                    }}
+                    className="w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-mono text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                );
+              }
+
               return (
-                <button
+                <Link
                   key={item.label}
+                  href={item.href || "#"}
                   onClick={() => {
                     sound.playClick();
                     setMobileMenuOpen(false);
-                    item.onClick?.();
+                    if (item.isCore && pathname === "/") {
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
                   }}
-                  className="w-full text-left block px-3.5 py-2 rounded-xl text-sm font-mono text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                  className={`block px-3.5 py-2.5 rounded-xl text-sm font-mono transition-colors ${
+                    isActive
+                      ? "font-bold border"
+                      : "text-slate-300 hover:text-white hover:bg-white/5"
+                  }`}
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor: `${activeColor}20`,
+                          borderColor: `${activeColor}40`,
+                          color: activeColor,
+                        }
+                      : undefined
+                  }
                 >
                   {item.label}
-                </button>
+                </Link>
               );
-            }
-
-            return (
-              <Link
-                key={item.label}
-                href={item.href || "#"}
-                onClick={() => {
-                  sound.playClick();
-                  setMobileMenuOpen(false);
-                  if (item.isCore && pathname === "/") {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-                className={`block px-3.5 py-2 rounded-xl text-sm font-mono transition-colors ${
-                  isActive
-                    ? "font-bold border"
-                    : "text-slate-300 hover:text-white hover:bg-white/5"
-                }`}
-                style={
-                  isActive
-                    ? {
-                        backgroundColor: `${activeColor}20`,
-                        borderColor: `${activeColor}40`,
-                        color: activeColor,
-                      }
-                    : undefined
-                }
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+            })}
+          </div>
 
           <div className="pt-2 grid grid-cols-2 gap-2">
             <a

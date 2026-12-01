@@ -401,7 +401,7 @@ export default function AdminPage() {
         <div className="relative w-full max-w-md">
           <div className="rounded-3xl bg-[#090D15]/90 border border-cyan-500/30 p-8 shadow-2xl backdrop-blur-2xl">
             <div className="flex justify-center mb-6">
-              <BrandLogo size={58} variant="dark" className="rounded-2xl" />
+              <BrandLogo size={68} variant="dark" className="rounded-2xl" />
             </div>
 
             <div className="text-center mb-8">
@@ -488,7 +488,7 @@ export default function AdminPage() {
       {/* Top Admin Header */}
       <header className="border-b border-white/10 bg-[#090D15]/80 backdrop-blur-xl sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <BrandLogo size={40} variant="dark" className="rounded-xl" />
+          <BrandLogo size={46} variant="dark" className="rounded-xl" />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-bold text-white text-sm sm:text-base tracking-wide">

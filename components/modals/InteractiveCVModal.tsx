@@ -147,8 +147,8 @@ export default function InteractiveCVModal({
           <div className="border-b border-white/15 pb-6 mb-8 print:border-black/20">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex items-start gap-4">
-                <BrandLogo size={54} variant="dark" className="rounded-2xl print:hidden mt-0.5" />
-                <BrandLogo size={54} variant="light" className="rounded-2xl hidden print:inline-flex mt-0.5" />
+                <BrandLogo size={60} variant="dark" className="rounded-2xl print:hidden mt-0.5" />
+                <BrandLogo size={60} variant="light" className="rounded-2xl hidden print:inline-flex mt-0.5" />
                 <div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-sans print:text-black">
                     {profile.fullName}

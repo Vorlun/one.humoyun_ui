@@ -46,7 +46,7 @@ export default function AboutMeModal({ isOpen, onClose, onOpenCV }: AboutMeModal
         {/* Top Header */}
         <div className="flex items-start justify-between pb-4 border-b border-white/10">
           <div className="flex items-start gap-4">
-            <BrandLogo size={54} variant="dark" className="rounded-2xl hidden sm:inline-flex mt-1" />
+            <BrandLogo size={62} variant="dark" className="rounded-2xl hidden sm:inline-flex mt-0.5" />
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono mb-2">
                 <User className="w-3.5 h-3.5" />

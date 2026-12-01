@@ -200,8 +200,8 @@ export default function HeroSection({
       {/* ========================================================
           STICKY HUD OVERLAYS THAT TRANSFORM BASED ON SCROLL / FOCUS
          ======================================================== */}
-      <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between pt-20 pb-5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto w-full h-full flex flex-col justify-between pointer-events-none">
+      <div className="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between pt-24 pb-5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto w-full h-full flex flex-col justify-between pointer-events-none">
           {/* --------------------------------------------------------
               STAGE 0 & 10: GLOBAL SOLAR SYSTEM OVERVIEW & CONTACT DOSSIER
               Zoom-Out panorama with direct resume downloads and contacts
@@ -213,15 +213,15 @@ export default function HeroSection({
                 <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-cyan-500/60 via-sky-400/40 to-amber-300/40" />
 
                 {/* Minimal Status Pill + Brand Mark */}
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
-                    <span className="relative flex h-2 w-2">
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-mono whitespace-nowrap">
+                    <span className="relative flex h-2 w-2 shrink-0">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                     </span>
                     <span>{t.hero.statusAvailable}</span>
                   </div>
-                  <BrandLogo size={42} variant="mark" accentColor="#38bdf8" className="rounded-2xl" />
+                  <BrandLogo size={52} variant="mark" accentColor="#38bdf8" className="rounded-2xl" />
                 </div>
 
                 {/* Developer Headline */}
@@ -247,14 +247,14 @@ export default function HeroSection({
                 </p>
 
                 {/* Action Buttons: 2 Primary actions */}
-                <div className="flex items-center gap-3 mb-6">
+                <div className="flex flex-wrap items-center gap-3 mb-6">
                   <button
                     onClick={() => scrollToStage(1)}
                     onMouseEnter={() => sound.playHover()}
-                    className="px-5 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-mono font-bold text-xs sm:text-sm tracking-wide transition-all shadow-lg shadow-cyan-500/20 flex items-center gap-2 cursor-pointer active:scale-98"
+                    className="px-5 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-mono font-bold text-xs sm:text-sm tracking-wide transition-all shadow-lg shadow-cyan-500/20 flex items-center gap-2 cursor-pointer active:scale-98 whitespace-nowrap"
                   >
                     <span>{t.hero.inspectNodes}</span>
-                    <ArrowRight className="w-4 h-4 text-slate-950" />
+                    <ArrowRight className="w-4 h-4 text-slate-950 shrink-0" />
                   </button>
 
                   <button
@@ -263,7 +263,7 @@ export default function HeroSection({
                       onOpenCV();
                     }}
                     onMouseEnter={() => sound.playHover()}
-                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-slate-200 hover:text-white font-mono text-xs font-medium transition-all backdrop-blur-md flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-400/40 text-slate-200 hover:text-white font-mono text-xs font-medium transition-all backdrop-blur-md flex items-center gap-2 cursor-pointer whitespace-nowrap"
                   >
                     <FileText className="w-3.5 h-3.5 text-cyan-400" />
                     <span>{t.hero.interactiveCv}</span>

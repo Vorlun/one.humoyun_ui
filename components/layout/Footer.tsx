@@ -40,7 +40,7 @@ export default function Footer({ activeColor = "#38bdf8" }: FooterProps) {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8 border-b border-white/10 items-center">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -71,9 +71,9 @@ export default function Footer({ activeColor = "#38bdf8" }: FooterProps) {
         </div>
 
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo size={26} variant="mark" accentColor={activeColor} className="rounded-lg" />
-            <span className="text-slate-300 font-bold">HUMOYUN RUZIMURATOV (VORLUN)</span>
+          <div className="flex items-center gap-3">
+            <BrandLogo size={34} variant="mark" accentColor={activeColor} className="rounded-xl" />
+            <span className="text-slate-200 font-bold">HUMOYUN RUZIMURATOV (VORLUN)</span>
             <span className="text-slate-600">&bull;</span>
             <span className="text-slate-500">
               AI-Powered Fullstack Developer & Software Engineer

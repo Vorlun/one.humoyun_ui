@@ -19,7 +19,7 @@ const SRC_MAP: Record<NonNullable<BrandLogoProps["variant"]>, string> = {
 };
 
 export default function BrandLogo({
-  size = 36,
+  size = 44,
   variant = "mark",
   accentColor = "#38bdf8",
   framed = true,
@@ -27,6 +27,7 @@ export default function BrandLogo({
 }: BrandLogoProps) {
   const src = SRC_MAP[variant];
   const isLight = variant === "light" || variant === "mark-light";
+  const isFullCard = variant === "dark" || variant === "light";
 
   if (!framed) {
     return (
@@ -36,7 +37,7 @@ export default function BrandLogo({
         width={size}
         height={size}
         priority
-        className={`object-contain select-none ${className}`}
+        className={`object-contain select-none shrink-0 ${className}`}
       />
     );
   }
@@ -44,13 +45,13 @@ export default function BrandLogo({
   return (
     <div
       className={`relative inline-flex items-center justify-center overflow-hidden rounded-xl border transition-all duration-300 shrink-0 select-none ${
-        isLight ? "bg-white border-slate-300" : "bg-[#08131d]/90"
+        isLight ? "bg-white border-slate-300" : "bg-[#07111b]/95"
       } ${className}`}
       style={{
         width: size,
         height: size,
-        borderColor: isLight ? undefined : `${accentColor}45`,
-        boxShadow: isLight ? undefined : `0 0 16px ${accentColor}25`,
+        borderColor: isLight ? undefined : `${accentColor}55`,
+        boxShadow: isLight ? undefined : `0 0 18px ${accentColor}28, inset 0 1px 0 rgba(255,255,255,0.08)`,
       }}
     >
       <Image
@@ -59,7 +60,7 @@ export default function BrandLogo({
         width={size}
         height={size}
         priority
-        className="w-full h-full object-contain p-1"
+        className={`w-full h-full object-contain ${isFullCard ? "p-0.5" : "p-1.5"}`}
       />
     </div>
   );

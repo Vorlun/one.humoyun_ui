@@ -9,7 +9,7 @@ export default function NotFound() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(6,182,212,0.12),transparent_65%)] pointer-events-none" />
       <div className="relative max-w-lg w-full rounded-3xl bg-[#090D15]/90 border border-cyan-500/30 p-8 sm:p-10 text-center space-y-6 shadow-2xl backdrop-blur-xl">
         <div className="flex justify-center">
-          <BrandLogo size={58} variant="dark" className="rounded-2xl" />
+          <BrandLogo size={68} variant="dark" className="rounded-2xl" />
         </div>
         <div className="space-y-2">
           <div className="text-xs font-mono text-cyan-400 uppercase tracking-widest">
